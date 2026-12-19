@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Padel Doppel- und Einzelcourts</title>
+<style>
+/* ===== Design-Variablen (Werte aus https://sporteduhub.ch/css/main.css übernommen) ===== */
+:root{
+  --bg-primary:#0d1117;--bg-secondary:#161b22;--bg-tertiary:#21262d;--bg-hover:#30363d;
+  --text-primary:#f0f6fc;--text-secondary:#c9d1d9;--text-tertiary:#8b949e;
+  --accent-primary:#58a6ff;--accent-secondary:#79c0ff;--on-accent:#0d1117;
+  --danger:#f85149;--danger-hover:#ff7b72;--success:#3fb950;--warning:#d29922;--warning-bg:rgba(210,153,34,.14);
+  --line:rgba(240,246,252,.1);--line-accent:rgba(88,166,255,.3);--focus:0 0 0 2px rgba(88,166,255,.4);
+  --r:12px;--r-sm:8px;--r-lg:16px;
+  --shadow-md:0 4px 6px rgba(1,4,9,.3),0 1px 3px rgba(1,4,9,.15);
+  --shadow-lg:0 10px 25px rgba(1,4,9,.2),0 5px 10px rgba(1,4,9,.1);
+  --gradient-primary:linear-gradient(135deg,#58a6ff 0%,#79c0ff 100%);
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+  --s-xs:4px;--s-sm:8px;--s-md:16px;--s-lg:24px;--s-xl:32px;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:16px/1.5 var(--font);-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+.wrap{max-width:920px;margin:0 auto;padding:var(--s-md) var(--s-md) 0}
+h1{font-size:26px;line-height:1.2;margin:0;color:var(--accent-primary);font-weight:700}
+h2{font-size:18px;margin:0 0 var(--s-sm);font-weight:600}
+p{margin:0 0 var(--s-sm);color:var(--text-secondary)}
+.sub{color:var(--text-tertiary);font-size:14px;margin-bottom:var(--s-md)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s-sm);margin-bottom:var(--s-sm)}
+.card{background:var(--bg-secondary);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-md);margin-bottom:var(--s-md);box-shadow:var(--shadow-md);transition:var(--transition)}
+.card:hover{border-color:var(--line-accent)}
+@media(min-width:600px){.card{padding:var(--s-lg)}}
+.grid{display:grid;gap:var(--s-md);grid-template-columns:repeat(auto-fit,minmax(270px,1fr));margin-bottom:var(--s-md)}
+.grid .card{margin:0}
+.btn,button{font:inherit;font-size:15px;font-weight:500;line-height:20px;min-height:44px;min-width:44px;padding:var(--s-sm) var(--s-md);border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg-tertiary);color:var(--text-primary);cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;justify-content:center;gap:var(--s-sm)}
+button:hover{background:var(--bg-hover);border-color:var(--line-accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus);border-color:var(--accent-primary)}
+button.pri{background:var(--accent-primary);color:var(--on-accent);border-color:transparent;font-weight:700}
+button.pri:hover{background:var(--accent-secondary);box-shadow:0 4px 15px rgba(88,166,255,.3)}
+button.dng{color:var(--danger)}
+button.dng.sure{background:var(--danger);color:#fff;border-color:transparent}
+button.dng.sure:hover{background:var(--danger-hover)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.lnk{background:none;border:0;color:var(--accent-primary);padding:0 var(--s-xs);min-height:44px;text-decoration:underline}
+button.big{width:100%;min-height:54px;font-size:17px}
+input[type=text],input[type=number],textarea,select{font:inherit;font-size:16px;color:var(--text-primary);background:var(--bg-tertiary);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;min-height:48px;max-width:100%}
+textarea{width:100%;resize:vertical;line-height:1.4}
+::placeholder{color:var(--text-tertiary)}
+label{font-weight:500;color:var(--text-secondary)}
+.row{display:flex;gap:var(--s-sm);align-items:center;flex-wrap:wrap}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s-sm);flex-wrap:wrap}
+.fields{display:grid;gap:var(--s-md);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fields label{display:block;font-size:14px;margin-bottom:var(--s-xs)}
+.fields input{width:100%}
+.hint{font-size:13px;color:var(--text-tertiary);margin-top:var(--s-xs)}
+.opt{display:inline-flex;align-items:center;gap:var(--s-sm);min-height:44px;cursor:pointer;font-weight:400}
+.opt input{width:22px;height:22px;accent-color:var(--accent-primary)}
+.info{padding:12px 14px;border-radius:var(--r-sm);background:var(--bg-tertiary);font-size:15px;margin:var(--s-sm) 0;border:1px solid var(--line);color:var(--text-secondary)}
+.info b{color:var(--text-primary)}
+.info.w{background:var(--warning-bg);color:#f0c75e;border-color:rgba(210,153,34,.4)}
+.info.ok{border-color:rgba(63,185,80,.4)}
+.pl{display:flex;align-items:center;gap:var(--s-sm);padding:6px 8px 6px 12px;min-height:52px;border-radius:var(--r-sm);border:1px solid var(--line);margin-bottom:6px;cursor:pointer;user-select:none;background:var(--bg-tertiary)}
+.pl .box{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;flex:none;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent-primary);border:2px solid var(--accent-primary)}
+.pl .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.pl.abs{background:transparent;color:var(--text-tertiary)}
+.pl.abs .nm{text-decoration:line-through}
+.pl.abs .box{background:transparent;color:transparent;border-color:var(--text-tertiary)}
+.pl .tag{font-size:12px;color:var(--text-tertiary)}
+.pl button{padding:4px 10px}
+.timer{font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;letter-spacing:1px}
+.timer.low{color:var(--danger)}
+.boxh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-sm)}
+.boxh b{font-size:17px}.boxh span{color:var(--text-tertiary);font-size:13px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--s-sm);align-items:center}
+.team{padding:10px 8px;border-radius:var(--r-sm);background:var(--bg-tertiary);text-align:center;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.team small{display:block;font-weight:400;color:var(--text-tertiary)}
+.vs{color:var(--text-tertiary)}
+.sc{display:flex;gap:var(--s-sm);align-items:center;justify-content:center;grid-column:1/-1;margin-top:var(--s-xs)}
+input.bad{border-color:var(--danger)!important;background:rgba(248,81,73,.15)}
+.sc input{width:76px;text-align:center;font-size:24px;font-weight:700;padding:8px}
+.wcs{display:flex;flex-wrap:wrap;gap:var(--s-sm)}
+.chip{background:var(--warning-bg);color:#f0c75e;border:1px solid rgba(210,153,34,.4);border-radius:999px;padding:6px 14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th{white-space:nowrap;color:var(--text-tertiary);font-weight:600;font-size:12px}
+td.pt{font-weight:700;color:var(--accent-primary)}
+tr.pod td:first-child{box-shadow:inset 3px 0 var(--accent-primary)}
+.scroll{overflow-x:auto}
+details>summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;list-style-position:inside}
+.hr{border-top:1px solid var(--line);padding:10px 0}
+.hr small{color:var(--text-tertiary)}
+.hrow{display:flex;gap:var(--s-sm);align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.hrow input{width:60px;text-align:center;padding:6px;min-height:44px}
+.fin{background:linear-gradient(135deg,rgba(88,166,255,.18),var(--bg-secondary));border-color:var(--line-accent)}
+.fin h2{color:var(--accent-secondary)}
+.ml{margin:0;padding-left:20px;color:var(--text-secondary)}
+.ml li{margin-bottom:6px}.ml b{color:var(--text-primary)}
+.ex{margin-top:var(--s-sm);padding:10px 12px;background:var(--bg-tertiary);border-radius:var(--r-sm);color:var(--text-primary);font-size:15px}
+.mode summary{font-size:18px}
+/* Fusszeile */
+.foot{max-width:920px;margin:var(--s-lg) auto 0;padding:var(--s-md) var(--s-md) calc(var(--s-xl) + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--text-tertiary);border-top:1px solid var(--line)}
+.foot a{color:var(--text-secondary);text-decoration:none;font-weight:500;padding:12px 8px;display:inline-block}
+.foot a:hover{color:var(--accent-primary);text-decoration:underline}
+/* Hilfe-Panel */
+.ov{position:fixed;inset:0;background:rgba(1,4,9,.7);z-index:50;display:flex;justify-content:flex-end}
+.ov[hidden]{display:none}
+.panel{background:var(--bg-primary);width:100%;max-width:520px;height:100%;overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line-accent);box-shadow:var(--shadow-lg);outline:none;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:var(--s-sm);padding:var(--s-md);position:sticky;top:0;background:var(--bg-primary);border-bottom:1px solid var(--line);z-index:1}
+.ph h2{margin:0;font-size:20px;color:var(--accent-primary)}
+.pb{padding:var(--s-sm) var(--s-md);flex:1}
+.pb details{background:var(--bg-secondary);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 var(--s-md);margin-bottom:var(--s-sm)}
+.pb details[open]{border-color:var(--line-accent)}
+.pb p,.pb li{font-size:15px}
+.pb ol,.pb ul{margin:0 0 var(--s-sm);padding-left:22px;color:var(--text-secondary)}
+.pb details>div{padding-bottom:var(--s-sm)}
+.panel .foot{margin-top:0;width:100%}
+@media(max-width:480px){th,td{padding:9px 3px}.match{grid-template-columns:1fr}.vs{text-align:center}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="helpov" class="ov" hidden>
+  <div class="panel" id="helppanel" role="dialog" aria-modal="true" aria-labelledby="helpt" tabindex="-1">
+    <div class="ph"><h2 id="helpt">Hilfe</h2><button type="button" id="helpx" data-a="helpclose" aria-label="Hilfe schliessen">✕</button></div>
+    <div class="pb" id="helpbody"></div>
+    <div class="foot" id="helpfoot"></div>
+  </div>
+</div>
+<script>
+/* ===== Konstanten ===== */
+const KEY="padel-arbon-v1"; // eigener Speicher, getrennt vom Projekt «Padel»
+const PTS={w:1,l:0}; // Padel: nur Sieg oder Niederlage, kein Unentschieden
+const DEF={boxes:3,singles:1,roundMin:12,total:105,buffer:5};
+const MAXBOX=6;
+const LIM={boxes:[1,MAXBOX],singles:[0,MAXBOX],roundMin:[1,120],total:[10,600],buffer:[0,120]};
+
+/* LOGIC START */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nm=id=>(S.players.find(p=>p.id===id)||{name:"?"}).name;
+const gen=id=>(S.players.find(p=>p.id===id)||{}).g;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const calcRounds=(total,buffer,roundMin)=>Math.max(1,Math.floor((total-buffer)/roundMin));
+const totalRounds=()=>calcRounds(S.total,S.buffer,S.roundMin);
+/* Kennzahlen aus Spielerzahl und Boxenzahl */
+// boxes = Doppelcourts (je 4 Spieler), singles = Einzelcourts (je 2 Spieler); bei zu wenig Spielern fallen zuerst Einzelcourts weg
+function fitCourts(n,boxes,singles){
+  const nb=Math.max(0,Math.min(boxes,Math.floor(n/4)));
+  return{nb,ns:Math.max(0,Math.min(singles,Math.floor((n-nb*4)/2)))};
+}
+const needed=(boxes,singles)=>4*boxes+2*singles;
+function calc(n,boxes,singles,roundMin,total,buffer){
+  const{nb,ns}=fitCourts(n,boxes,singles),play=needed(nb,ns);
+  return{n,boxes,singles,nb,ns,play,k:n-play,roundMin,total,buffer,rounds:calcRounds(total,buffer,roundMin)};
+}
+
+/* ----- Liste einlesen ----- */
+const GTOK={m:"m",j:"m","♂":"m","männlich":"m",maennlich:"m",knabe:"m",junge:"m",w:"f",f:"f","♀":"f",weiblich:"f","mädchen":"f",maedchen:"f"};
+const dupKey=n=>n.toLowerCase().split(/\s+/).sort().join(" ");
+function parseList(text,existing){
+  const seen=new Set((existing||[]).map(dupKey)),players=[],dups=[];let lines=0;
+  String(text).split(/\r?\n/).forEach(raw=>{
+    let line=raw.replace(/️/g,"").replace(/[ ​]/g," ").trim();
+    line=line.replace(/^(?:[•●○▪■·*\-–—]+\s*|\(?\d+\s*[.):\]]+\s*|\d+\s+)/,"").trim();
+    if(!line)return;
+    let g="";
+    const pm=line.match(/\s*[(\[]\s*([mwf♀♂])\s*[)\]]\s*$/i);
+    if(pm){g=GTOK[pm[1].toLowerCase()];line=line.slice(0,pm.index)}
+    let parts=line.split(/[\t;,]+/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length>1&&GTOK[parts[parts.length-1].toLowerCase()]){g=GTOK[parts.pop().toLowerCase()]}
+    let name=parts.join(" ").replace(/\s+/g," ").trim();
+    const w=name.split(" ");
+    if(!g&&w.length>=3&&/^[mwf♀♂]$/i.test(w[w.length-1])){g=GTOK[w.pop().toLowerCase()];name=w.join(" ")}
+    else if(!g&&w.length>=2&&/^[♀♂]$/.test(w[w.length-1])){g=GTOK[w.pop()];name=w.join(" ")}
+    if(!name)return;
+    lines++;
+    const k=dupKey(name);
+    if(seen.has(k)){dups.push(name);return}
+    seen.add(k);players.push({name,g});
+  });
+  return{players,dups,lines};
+}
+
+/* ----- Rangliste ----- */
+function standings(){
+  const st={};S.roster.forEach(id=>st[id]={id,pts:0,w:0,l:0,gf:0,ga:0,wc:0,sg:0});
+  S.rounds.filter(r=>r.done).forEach(r=>{
+    r.wild.forEach(id=>{const s=st[id];s.pts+=PTS.w;s.w++;s.wc++});
+    r.boxes.forEach(b=>{const[a,c]=b.score;if(a===null||c===null)return;b.teams.forEach((t,i)=>{const f=i?c:a,g=i?a:c;t.forEach(id=>{const s=st[id];if(b.single)s.sg++;s.gf+=f;s.ga+=g;if(f>g){s.pts+=PTS.w;s.w++}else if(f<g){s.pts+=PTS.l;s.l++}})})});
+  });
+  return st;
+}
+function ranked(){
+  const st=standings();
+  return shuffle(activeIds()).map(id=>st[id]).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+}
+function partnerCount(a,b,rounds){let n=0;rounds.forEach(r=>r.boxes.forEach(bx=>bx.teams.forEach(t=>{if(t.includes(a)&&t.includes(b))n++})));return n}
+/* ----- Spieler während des Turniers ----- */
+const activeIds=()=>S.roster.filter(id=>!(S.out||[]).includes(id));
+// wirksame Wildcard-Zahl = Ausgleichswert (S.base) + tatsächliche Wildcards
+function wcEff(ids,rounds){const c={};ids.forEach(id=>c[id]=(S.base&&S.base[id])||0);rounds.forEach(r=>r.wild.forEach(id=>{if(id in c)c[id]++}));return c}
+// wirksame Anzahl Einzel = Ausgleichswert (S.baseS) + tatsächlich zugeteilte Einzel
+function sgEff(ids,rounds){const c={};ids.forEach(id=>c[id]=(S.baseS&&S.baseS[id])||0);rounds.forEach(r=>r.boxes.forEach(b=>{if(b.single)b.players.forEach(id=>{if(id in c)c[id]++})}));return c}
+const opponentCount=(a,b,rounds)=>rounds.reduce((n,r)=>n+r.boxes.filter(x=>x.single&&x.players.includes(a)&&x.players.includes(b)).length,0);
+const refit=()=>{const f=fitCourts(activeIds().length,S.boxes,S.singles);S.nb=Math.max(1,f.nb);S.ns=f.ns};
+const curFresh=()=>{const r=S.rounds[S.rounds.length-1];return!S.finished&&r&&!r.done&&!r.boxes.some(b=>b.score[0]!==null||b.score[1]!==null)};
+function redrawIfFresh(){if(!curFresh())return false;S.rounds[S.rounds.length-1]=drawRound(S.rounds.slice(0,-1));return true}
+function leaveTournament(id){
+  const act=activeIds();if(!act.includes(id))return{ok:false,msg:"Nicht im Turnier."};
+  if(act.length<=4)return{ok:false,msg:"Es müssen mindestens 4 Spieler im Turnier bleiben."};
+  S.out=(S.out||[]).concat(id);refit();return{ok:true,redrawn:redrawIfFresh()};
+}
+function joinTournament(id){
+  if(activeIds().includes(id))return{ok:false,msg:"Schon im Turnier."};
+  const act=activeIds(),mine=wcEff([id],S.rounds)[id]-((S.base&&S.base[id])||0);
+  const cnt=wcEff(act,S.rounds),min=act.length?Math.min(...act.map(x=>cnt[x])):0;
+  S.base=S.base||{};S.base[id]=min-mine;           // steigt fair ein: nicht automatisch als Erste mit Wildcard
+  const sc=sgEff(act.concat(id),S.rounds),smin=act.length?Math.min(...act.map(x=>sc[x])):0;
+  S.baseS=S.baseS||{};S.baseS[id]=(S.baseS[id]||0)+smin-sc[id];  // dasselbe für die Einzel
+  if(!S.roster.includes(id))S.roster.push(id);
+  S.out=(S.out||[]).filter(x=>x!==id);refit();return{ok:true,redrawn:redrawIfFresh()};
+}
+/* Wer spielt Einzel? rk = Spielende in Ranglistenreihenfolge. Liefert ns Paare [a,b].
+   Zwei Ziele, gewichtet: (1) wer schon mehr Einzel hatte als andere, kommt später dran; (2) die beiden Gegner
+   stehen in der Rangliste möglichst direkt nebeneinander. Gleiche Einzelgegner werden möglichst vermieden.
+   Geprüft werden alle Möglichkeiten (dynamische Programmierung), bei Gleichwertigkeit entscheidet der Zufall. */
+const SW={uneven:12,again:3};
+function pickSingles(rk,ns,prev){
+  if(!ns)return[];
+  const cnt=sgEff(rk,prev),min=Math.min(...rk.map(id=>cnt[id]));
+  const extra=rk.map(id=>SW.uneven*(cnt[id]-min)**2+Math.random());
+  let st=new Map([["-1|0",{o:-1,k:0,c:0,p:null}]]);
+  for(let i=0;i<rk.length;i++){
+    const nx=new Map(st);
+    const put=x=>{const key=x.o+"|"+x.k,y=nx.get(key);if(!y||x.c<y.c)nx.set(key,x)};
+    st.forEach(s=>{
+      if(s.o<0){if(s.k<ns)put({o:i,k:s.k,c:s.c+extra[i],p:s.p})}
+      else put({o:-1,k:s.k+1,c:s.c+extra[i]+(i-s.o-1)**2+SW.again*opponentCount(rk[s.o],rk[i],prev),p:{a:rk[s.o],b:rk[i],p:s.p}});
+    });
+    st=nx;
+  }
+  const out=[];for(let p=st.get("-1|"+ns).p;p;p=p.p)out.unshift([p.a,p.b]);
+  return out;
+}
+function drawRound(prev){ // prev = Runden, die bereits feststehen
+  const ids=activeIds(),n=ids.length,nb=S.nb,ns=S.ns||0,k=n-needed(nb,ns);
+  // Wildcards: erst die mit den wenigsten bisherigen Wildcards, zufällig innerhalb der Gruppe
+  // (wer schon mehr Einzel hatte, zuerst – sonst verpassen die anderen ihr Einzel)
+  const cnt=wcEff(ids,prev),sg=sgEff(ids,prev);
+  const pool=shuffle(ids).sort((a,b)=>cnt[a]-cnt[b]||sg[b]-sg[a]);
+  const wild=pool.slice(0,k);
+  // Rest nach Rangliste (Runde 1: zufällig) in Boxen
+  const all=ranked().map(s=>s.id).filter(id=>!wild.includes(id));
+  const pos=prev.some(r=>r.done)?sortedStand().map(s=>s.id):null; // Plätze wie in der Rangliste angezeigt
+  const places=g=>pos?g.map(id=>pos.indexOf(id)+1).sort((a,b)=>a-b):null;
+  const pairs=pickSingles(all,ns,prev),inS=pairs.flat();
+  const rk=all.filter(id=>!inS.includes(id));
+  const boxes=[];
+  for(let i=0;i<nb;i++){
+    const g=rk.slice(i*4,i*4+4);
+    let opts=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]].map(o=>o.map(t=>t.map(x=>g[x])));
+    const isMix=g.filter(id=>gen(id)==="f").length===2&&g.filter(id=>gen(id)==="m").length===2;
+    if(isMix)opts=opts.filter(o=>o.every(t=>gen(t[0])!==gen(t[1])));
+    const sc=shuffle(opts).map(o=>({o,s:o.reduce((a,t)=>a+partnerCount(t[0],t[1],prev),0)})).sort((a,b)=>a.s-b.s);
+    boxes.push({players:g,teams:sc[0].o,score:[null,null],mixed:isMix,places:places(g)});
+  }
+  pairs.forEach(g=>boxes.push({single:true,players:g,teams:[[g[0]],[g[1]]],score:[null,null],mixed:false,places:places(g)}));
+  return{wild,boxes,done:false};
+}
+// Courtname: Doppelcourts stehen in r.boxes immer vor den Einzelcourts
+const courtName=(r,bi)=>r.boxes[bi].single?"Einzelcourt "+(bi+1-r.boxes.filter(b=>!b.single).length):"Doppelcourt "+(bi+1);
+const roundComplete=r=>r.boxes.every(b=>b.score[0]!==null&&b.score[1]!==null&&b.score[0]!==b.score[1]);
+const tieList=rounds=>{const o=[];rounds.forEach((r,ri)=>r.boxes.forEach((b,bi)=>{if(b.score[0]!==null&&b.score[0]===b.score[1])o.push(`Runde ${ri+1}, ${courtName(r,bi)}`)}));return o};
+function sortedStand(){const st=standings();return S.roster.map(id=>st[id]).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||nm(a.id).localeCompare(nm(b.id)))}
+
+/* ----- Gemeinsame Texte (Modusbeschreibung und Hilfe) ----- */
+const pktTxt=n=>n+" Punkt"+(n===1?"":"e");
+const wcTxt=k=>k+" Wildcard"+(k===1?"":"s");
+const dTxt=n=>n+" Doppelcourt"+(n===1?"":"s"),sTxt=n=>n+" Einzelcourt"+(n===1?"":"s");
+const courtsTxt=(nb,ns)=>dTxt(nb)+(ns?" und "+sTxt(ns):"");
+const T={
+  idee:()=>"Gespielt wird auf Doppelcourts (2 gegen 2) und Einzelcourts (1 gegen 1). Nach jeder Runde wird neu nach Rangliste eingeteilt, damit etwa gleich starke Spieler zusammen spielen.",
+  einteilung:c=>`Die besten 4 spielen auf Doppelcourt 1, die nächsten 4 auf Doppelcourt 2 usw.${c.singles?" Wer gerade Einzel spielt oder aussetzt, wird dabei übersprungen.":""} Runde 1 wird zufällig besetzt.`,
+  einzel:c=>`Auf einem Einzelcourt treffen sich zwei Personen, die in der Rangliste möglichst direkt nebeneinander stehen. Die Einzel werden gleichmässig verteilt: Wer bisher am wenigsten Einzel hatte, kommt zuerst dran.${c.singles?` Aktuell: ${sTxt(c.ns)}, also ${c.ns*2} Personen pro Runde.`:" Aktuell sind keine Einzelcourts eingestellt."}`,
+  teams:()=>"Auf jedem Doppelcourt werden die Zweierteams jede Runde zufällig gebildet (gleiche Partner möglichst vermeiden). Stehen auf einem Court genau 2 Mädchen und 2 Jungs, spielen sie gemixt (♀ + ♂ in jedem Team).",
+  wildcard:c=>`Wer überzählig ist, setzt aus und bekommt einen geschenkten Sieg (${pktTxt(PTS.w)}, Games 0:0). Jede Person bekommt erst dann eine zweite Wildcard, wenn alle eine hatten.${c.k?` Aktuell: ${wcTxt(c.k)} pro Runde.`:""}`,
+  resultat:()=>`Im Padel gibt es nur Sieg oder Niederlage, kein Unentschieden: Das Team (bzw. im Einzel die Person) mit mehr Games gewinnt. Ein Gleichstand wird nicht akzeptiert, die Runde lässt sich dann nicht abschliessen.`,
+  wertung:()=>`Sieg = ${pktTxt(PTS.w)}, Niederlage = ${pktTxt(PTS.l)}, im Einzel und im Doppel gleich. Bei Punktgleichheit zählen die Game-Differenz und dann die gewonnenen Games.`,
+  dauer:c=>`Gesamtzeit ${c.total} min − ${c.buffer} min Puffer, geteilt durch ${c.roundMin} min pro Runde = ${c.rounds} Runden.`,
+  beispiel:c=>{
+    const n=c.n>=4?c.n:14,b=c.n>=4?c.boxes:3,s=c.n>=4?c.singles:1,x=calc(n,b,s,c.roundMin,c.total,c.buffer);
+    const pre=c.n>=4?"":"Beispiel: ";
+    const cut=x.nb<b||x.ns<s?` (für ${courtsTxt(b,s)} sind es zu wenige)`:"";
+    return `${pre}Mit ${x.n} Spielern${x.ns?",":" und"} ${courtsTxt(x.nb,x.ns)}${cut} spielen ${x.play} pro Runde, ${x.k?`${x.k} ${x.k===1?"bekommt":"bekommen"} eine Wildcard`:"niemand setzt aus (keine Wildcards)"}, es gibt ${x.rounds} Runden.`;
+  }
+};
+const MODE=[["Idee",T.idee],["Einteilung",T.einteilung],["Teams",T.teams],["Einzel",T.einzel],["Wildcard",T.wildcard],["Resultat",T.resultat],["Wertung",T.wertung],["Dauer",T.dauer]];
+/* LOGIC END */
+
+/* ===== Zustand ===== */
+function fresh(){return{players:[],nextId:1,started:false,finished:false,roundMin:DEF.roundMin,total:DEF.total,buffer:DEF.buffer,boxes:DEF.boxes,nb:DEF.boxes,singles:DEF.singles,ns:DEF.singles,modeOpen:true,roster:[],out:[],base:{},baseS:{},rounds:[]};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.players))return Object.assign(fresh(),s);return null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncPush()}
+let S=load()||fresh(),confirmReset=false,tRem=null,tRun=false,tInt=null;
+let confirmOut=null,adjMsg="",draft="",pmode="replace",pmsg="",showMode=false,lastFocus=null;
+
+const cfgNow=()=>{
+  const n=S.started?activeIds().length:S.players.filter(p=>!p.absent).length;
+  return calc(n,S.started?S.nb:S.boxes,S.started?S.ns:S.singles,S.roundMin,S.total,S.buffer);
+};
+
+/* ===== Timer ===== */
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function tickUI(){const e=document.getElementById("timer");if(e){e.textContent=fmt(tRem===null?S.roundMin*60:tRem);e.classList.toggle("low",tRem!==null&&tRem<=60&&tRem>0)}const b=document.getElementById("tbtn");if(b)b.textContent=tRun?"Pause":"Start"}
+function timerReset(){tRem=S.roundMin*60;tRun=false;clearInterval(tInt);tickUI()}
+function timerToggle(){
+  if(tRem===null)tRem=S.roundMin*60;
+  if(tRun){tRun=false;clearInterval(tInt)}else{tRun=true;tInt=setInterval(()=>{tRem=Math.max(0,tRem-1);if(tRem===0){tRun=false;clearInterval(tInt)}tickUI()},1000)}
+  tickUI();
+}
+
+/* ===== Ansichten ===== */
+const foot=()=>`<a href="https://sporteduhub.ch">sporteduhub.ch</a>`;
+function render(){
+  document.getElementById("app").innerHTML=(S.started?viewTournament():viewSetup())+`<footer class="foot">${foot()}</footer>`;
+  tickUI();
+}
+const helpBtn=()=>`<button type="button" data-a="help" aria-haspopup="dialog" aria-label="Hilfe">? <span>Hilfe</span></button>`;
+function modeHtml(c){return`<ul class="ml">${MODE.map(([h,f])=>`<li><b>${h}:</b> ${esc(f(c))}</li>`).join("")}</ul><div class="ex">${esc(T.beispiel(c))}</div>`}
+
+function liveHtml(){
+  const c=cfgNow(),n=c.n;let h="";
+  const need=needed(S.boxes,S.singles),f=fitCourts(n,S.boxes,S.singles);
+  if(n<need){
+    h+=`<div class="info w"><b>${n} anwesend</b> – für ${courtsTxt(S.boxes,S.singles)} braucht es mindestens ${need} Spieler. Start gesperrt.${f.nb>=1?`<div class="row" style="margin-top:8px"><button type="button" data-a="reduce">Auf ${courtsTxt(f.nb,f.ns)} reduzieren</button></div>`:" Es braucht mindestens 4 Spieler."}</div>`;
+  }else{
+    h+=`<div class="info ok"><b>${n} anwesend</b> → ${c.play} spielen auf ${courtsTxt(c.nb,c.ns)}${c.k?`, <b>${wcTxt(c.k)}</b> pro Runde`:", keine Wildcards"}.</div>`;
+    if(c.k>4)h+=`<div class="info w">${c.k} Wildcards pro Runde sind viel. Überlege, mehr Courts zu wählen.</div>`;
+  }
+  h+=`<div class="info">${c.total} min Gesamtzeit − ${c.buffer} min Puffer, ${c.roundMin} min pro Runde → <b>${c.rounds} Runden</b>${c.k&&c.nb>=1?` · jede Person bekommt ca. ${(c.rounds*c.k/n).toFixed(1)} Wildcard(s)`:""}${c.ns?` · ca. ${(c.rounds*c.ns*2/n).toFixed(1)} Einzel pro Person`:""}</div>`;
+  return h;
+}
+function startHtml(){const c=cfgNow();return`<button type="button" class="pri big" data-a="start" ${c.n<needed(S.boxes,S.singles)||c.nb<1?"disabled":""}>Turnier starten (Runde 1 auslosen)</button>`}
+function updateLive(){
+  const m=document.getElementById("modetext"),l=document.getElementById("livemsg"),s=document.getElementById("startwrap");
+  if(m)m.innerHTML=modeHtml(cfgNow());if(l)l.innerHTML=liveHtml();if(s)s.innerHTML=startHtml();
+}
+
+function viewSetup(){
+  const pres=S.players.filter(p=>!p.absent),n=pres.length,unk=pres.filter(p=>!p.g);
+  return`<div class="top"><div><h1>Padel Doppel- und Einzelcourts</h1><div class="sub">Liste einfügen, Anwesenheit prüfen, einstellen, starten.</div></div>${helpBtn()}</div>
+<details class="card mode" id="modedet" ${S.modeOpen?"open":""}><summary>Turniermodus</summary><div id="modetext">${modeHtml(cfgNow())}</div></details>
+<div class="card"><h2>Spielerliste einfügen</h2>
+<p class="sub" style="margin-bottom:8px">Eine Person pro Zeile, Format «Nachname Vorname». Optional mit Geschlecht, z. B. «Beispiel Anna; w» oder «Muster Max m».</p>
+<textarea id="draft" data-a="draft" rows="8" placeholder="1. Muster Max&#10;2. Beispiel Anna; w&#10;&#10;- Probe Lena ♀" aria-label="Spielerliste einfügen">${esc(draft)}</textarea>
+<div class="row" style="margin-top:8px"><label class="opt"><input type="radio" name="pmode" value="replace" data-s="pmode" ${pmode==="replace"?"checked":""}> Bestehende Liste ersetzen</label><label class="opt"><input type="radio" name="pmode" value="add" data-s="pmode" ${pmode==="add"?"checked":""}> Zur Liste hinzufügen</label></div>
+<button type="button" class="pri big" data-a="parse" style="margin-top:8px">Liste übernehmen</button>
+<div id="parsemsg" aria-live="polite">${pmsg}</div></div>
+<div class="card"><h2>Anwesenheit (${n} von ${S.players.length} anwesend)</h2>
+${S.players.length?`<p class="sub" style="margin-bottom:10px">Tippe auf einen Namen, um ihn als abwesend zu markieren. ♀/♂/? ändert das Geschlecht.</p>`:`<p class="sub">Noch keine Spieler. Füge oben eine Liste ein oder ergänze unten einzelne Namen.</p>`}
+${S.players.map(p=>`<div class="pl ${p.absent?"abs":""}" data-a="toggle" data-id="${p.id}"><div class="box">✓</div><span class="nm">${esc(p.name)}</span><span class="tag">${p.absent?"abwesend":""}</span><button type="button" data-a="gender" data-id="${p.id}" title="Geschlecht ändern (für Mixed-Auslosung)" aria-label="Geschlecht von ${esc(p.name)} ändern">${p.g==="f"?"♀":p.g==="m"?"♂":"?"}</button><button type="button" class="dng" data-a="del" data-id="${p.id}" title="Aus Liste entfernen" aria-label="${esc(p.name)} entfernen">✕</button></div>`).join("")}
+<div class="row" style="margin-top:12px"><input type="text" id="newp" placeholder="Name ergänzen (Nachname Vorname)" aria-label="Name ergänzen" style="flex:1;min-width:200px"><select id="newg" aria-label="Geschlecht"><option value="f">♀</option><option value="m">♂</option><option value="">?</option></select><button type="button" data-a="add">Hinzufügen</button></div>
+${unk.length?`<div class="info w"><b>Hinweis:</b> ${unk.map(p=>esc(p.name)).join(", ")} ${unk.length===1?"hat":"haben"} kein Geschlecht (?). Für diese Personen ist keine Mixed-Auslosung möglich – bitte ♀/♂ setzen.</div>`:""}</div>
+<div class="card"><h2>Einstellungen</h2><div class="fields">
+<div><label for="sboxes">Doppelcourts (1–${MAXBOX})</label><input type="number" id="sboxes" data-s="boxes" inputmode="numeric" min="1" max="${MAXBOX}" value="${S.boxes}"></div>
+<div><label for="ssingles">Einzelcourts (0–${MAXBOX})</label><input type="number" id="ssingles" data-s="singles" inputmode="numeric" min="0" max="${MAXBOX}" value="${S.singles}"></div>
+<div><label for="srmin">Rundenlänge (min)</label><input type="number" id="srmin" data-s="roundMin" inputmode="numeric" min="${LIM.roundMin[0]}" max="${LIM.roundMin[1]}" value="${S.roundMin}"></div>
+<div><label for="stotal">Gesamtdauer (min)</label><input type="number" id="stotal" data-s="total" inputmode="numeric" min="${LIM.total[0]}" max="${LIM.total[1]}" value="${S.total}"></div>
+<div><label for="sbuf">Puffer (min)</label><input type="number" id="sbuf" data-s="buffer" inputmode="numeric" min="${LIM.buffer[0]}" max="${LIM.buffer[1]}" value="${S.buffer}"></div></div>
+<div class="hint">Beide Zeiten lassen sich frei eingeben. Rundenlänge inkl. Wechsel. Rundenzahl = (Gesamtdauer − Puffer) ÷ Rundenlänge, abgerundet.</div>
+<div id="livemsg" aria-live="polite" style="margin-top:12px">${liveHtml()}</div></div>
+${syncCard()}<div id="startwrap">${startHtml()}</div>`;
+}
+
+function viewTournament(){
+  const R=S.rounds,cur=R[R.length-1],tot=totalRounds(),nr=R.length,c=cfgNow();
+  const canFinish=!S.finished&&roundComplete(cur),last=nr>=tot;
+  const hasScore=r=>r.boxes.some(b=>b.score[0]!==null||b.score[1]!==null);
+  let h=`<div class="top"><div><h1>Padel Doppel- und Einzelcourts</h1><div class="sub" style="margin-bottom:0">${S.finished?"Turnier beendet":`Runde ${nr} von ${tot}`} · ${activeIds().length} Spieler · ${courtsTxt(S.nb,S.ns)} · <button type="button" class="lnk" data-a="showmode">${showMode?"Modus ausblenden":"Modus anzeigen"}</button></div></div>${helpBtn()}</div>`;
+  if(showMode)h+=`<div class="card"><h2>Turniermodus</h2>${modeHtml(c)}</div>`;
+  if(S.finished){h+=`<div class="card fin"><h2>🏆 Endrangliste</h2><div id="podium">${podium()}</div></div>`}
+  else{
+    h+=`<div class="card"><div class="bar"><div><div class="sub" style="margin:0">Rundentimer (${S.roundMin} min)</div><div class="timer" id="timer">${fmt(tRem===null?S.roundMin*60:tRem)}</div></div><div class="row"><button type="button" id="tbtn" data-a="ttoggle">Start</button><button type="button" data-a="treset">Zurück</button></div></div></div>`;
+    if(cur.wild.length)h+=`<div class="card"><h2>⭐ Wildcard (geschenkter Sieg, 0:0)</h2><div class="wcs">${cur.wild.map(id=>`<span class="chip">${esc(nm(id))}</span>`).join("")}</div></div>`;
+    h+=`<div id="tie">${tieHtml()}</div><div class="grid">`+cur.boxes.map((b,i)=>`<div class="card"><div class="boxh"><b>${courtName(cur,i)}</b><span>${b.places?"Platz "+b.places.join(", "):"Zufällig"}${b.mixed?" · Mixed":""}</span></div>
+<div class="match">${b.teams.map((t,ti)=>`<div class="team">${t.map(id=>esc(nm(id))).join("<small>&amp;</small>")}</div>${ti===0?'<div class="vs">vs</div>':""}`).join("")}
+<div class="sc"><input type="number" inputmode="numeric" min="0" max="99" data-a="score" data-b="${i}" data-t="0" value="${b.score[0]??""}" placeholder="–" aria-label="Games ${b.single?"Person":"Team"} 1, ${courtName(cur,i)}"> : <input type="number" inputmode="numeric" min="0" max="99" data-a="score" data-b="${i}" data-t="1" value="${b.score[1]??""}" placeholder="–" aria-label="Games ${b.single?"Person":"Team"} 2, ${courtName(cur,i)}"></div></div></div>`).join("")+`</div>`;
+    h+=`<div class="row" style="margin-bottom:var(--s-md)"><button type="button" class="pri" id="fin" data-a="next" ${canFinish?"":"disabled"} style="flex:1;min-height:54px">${last?"Letzte Runde abschliessen &amp; Turnier beenden":`Runde abschliessen &amp; Runde ${nr+1} auslosen`}</button>${hasScore(cur)?"":`<button type="button" data-a="redraw">Neu auslosen</button>`}</div>`;
+  }
+  h+=`<div class="card"><h2>Rangliste ${S.rounds.some(r=>r.done)?"":"<span style='font-weight:400;color:var(--text-tertiary);font-size:14px'>(vor Runde 1)</span>"}</h2><div id="standtbl">${table()}</div><div class="sub" style="margin:8px 0 0">Sieg = ${PTS.w} Pkt, Niederlage = ${PTS.l}, Wildcard = ${PTS.w} Pkt mit 0:0 Games (kein Unentschieden). Reihenfolge: Punkte, Game-Differenz, gewonnene Games. ⭐ = Wildcards, E = gespielte Einzel.</div></div>`;
+  const done=R.filter(r=>r.done);
+  if(done.length)h+=`<div class="card"><details><summary>Verlauf &amp; Resultate korrigieren (${done.length} Runde${done.length>1?"n":""})</summary><div class="sub" style="margin:6px 0">Resultate lassen sich hier nachträglich ändern, die Rangliste passt sich an. Bereits ausgloste Runden bleiben unverändert.</div>${S.rounds.map((r,ri)=>r.done?`<div class="hr"><b>Runde ${ri+1}</b>${r.wild.length?` <small>· Wildcard: ${r.wild.map(id=>esc(nm(id))).join(", ")}</small>`:""}${r.boxes.map((b,bi)=>`<div class="hrow"><span>${courtName(r,bi)}${b.mixed?" (Mixed)":""}: ${b.teams[0].map(id=>esc(nm(id))).join(" &amp; ")}</span><span class="row" style="gap:4px"><input type="number" inputmode="numeric" min="0" max="99" data-a="score" data-r="${ri}" data-b="${bi}" data-t="0" value="${b.score[0]??""}" aria-label="Games Team 1, Runde ${ri+1} ${courtName(r,bi)}"> : <input type="number" inputmode="numeric" min="0" max="99" data-a="score" data-r="${ri}" data-b="${bi}" data-t="1" value="${b.score[1]??""}" aria-label="Games Team 2, Runde ${ri+1} ${courtName(r,bi)}"></span><span>${b.teams[1].map(id=>esc(nm(id))).join(" &amp; ")}</span></div>`).join("")}</div>`:"").join("")}</details></div>`;
+  if(!S.finished)h+=adjustCard();
+  if(!S.finished)h+=`<div class="card"><h2>Zeit anpassen</h2><div class="fields"><div><label for="trmin">Rundenlänge (min)</label><input type="number" id="trmin" data-s="roundMin" inputmode="numeric" min="${LIM.roundMin[0]}" max="${LIM.roundMin[1]}" value="${S.roundMin}"></div><div><label for="ttotal">Gesamtdauer (min)</label><input type="number" id="ttotal" data-s="total" inputmode="numeric" min="${LIM.total[0]}" max="${LIM.total[1]}" value="${S.total}"></div></div><div class="hint">Gilt sofort für die Rundenzahl (aktuell ${tot}) und den Timer ab der nächsten Runde. Bereits gespielte Runden bleiben.</div></div>`;
+  h+=syncCard();
+  h+=`<div style="margin:6px 0 0"><button type="button" class="dng big ${confirmReset?"sure":""}" data-a="reset">${confirmReset?"Wirklich das ganze Turnier zurücksetzen? (nochmal tippen)":"Ganzes Turnier zurücksetzen"}</button></div>`;
+  return h;
+}
+function table(){
+  const rows=sortedStand();
+  return`<div class="scroll"><table><tr><th>#</th><th>Name</th><th>Pkt</th><th>S</th><th>N</th><th>Games</th><th>+/−</th><th title="Wildcards">⭐</th><th title="Anzahl Einzel">E</th></tr>${rows.map((s,i)=>`<tr class="${i<3&&S.finished?"pod":""}"><td>${i+1}</td><td>${esc(nm(s.id))}${(S.out||[]).includes(s.id)?' <small style="color:var(--text-tertiary)">(ausgeschieden)</small>':""}</td><td class="pt">${s.pts}</td><td>${s.w}</td><td>${s.l}</td><td>${s.gf}:${s.ga}</td><td>${s.gf-s.ga>0?"+":""}${s.gf-s.ga}</td><td>${s.wc||""}</td><td>${s.sg||""}</td></tr>`).join("")}</table></div>`;
+}
+function adjustCard(){
+  const act=activeIds(),out=S.roster.filter(id=>S.out.includes(id)),spare=S.players.filter(p=>!S.roster.includes(p.id));
+  return`<div class="card"><h2>Spieler anpassen</h2><p class="sub" style="margin-bottom:10px">Änderungen gelten ab der nächsten Auslosung. ${curFresh()?"Die aktuelle Runde hat noch keine Resultate und wird deshalb sofort neu ausgelost. ":""}Punkte und Games bleiben erhalten.</p>
+${act.map(id=>`<div class="pl" style="cursor:default"><span class="nm">${esc(nm(id))}</span><button type="button" class="dng ${confirmOut===id?"sure":""}" data-a="out" data-id="${id}">${confirmOut===id?"Wirklich entfernen?":"Aus Turnier nehmen"}</button></div>`).join("")}
+${out.map(id=>`<div class="pl abs" style="cursor:default"><span class="nm">${esc(nm(id))}</span><span class="tag">ausgeschieden</span><button type="button" data-a="back" data-id="${id}">Wieder aufnehmen</button></div>`).join("")}
+${spare.length?`<div class="sub" style="margin:10px 0 4px">Aus der Spielerliste hinzufügen:</div><div class="wcs">${spare.map(p=>`<button type="button" data-a="join" data-id="${p.id}">+ ${esc(p.name)}</button>`).join("")}</div>`:""}
+<div class="row" style="margin-top:12px"><input type="text" id="jname" placeholder="Neue Person (Nachname Vorname)" aria-label="Neue Person" style="flex:1;min-width:200px"><select id="jg" aria-label="Geschlecht"><option value="f">♀</option><option value="m">♂</option><option value="">?</option></select><button type="button" data-a="joinnew">Hinzufügen</button></div>
+<div aria-live="polite">${adjMsg}</div></div>`;
+}
+function tieHtml(){const t=tieList(S.rounds);return t.length?`<div class="info w">Unentschieden ist nicht erlaubt: ${t.join("; ")}. Bitte Resultat korrigieren.</div>`:""}
+function podium(){const r=sortedStand();return`<div style="font-size:18px;line-height:1.8">🥇 <b>${esc(nm(r[0].id))}</b> (${r[0].pts} Pkt)<br>🥈 <b>${esc(nm(r[1].id))}</b> (${r[1].pts} Pkt)<br>🥉 <b>${esc(nm(r[2].id))}</b> (${r[2].pts} Pkt)</div>`}
+
+/* ===== Hilfe ===== */
+function helpSections(){
+  const c=cfgNow(),ex=calc(14,3,1,S.roundMin,S.total,S.buffer);
+  return[
+  ["schnell","Schnellstart in 5 Schritten",`<ol><li><b>Liste einfügen:</b> Namen ins grosse Textfeld kopieren, «Liste übernehmen» tippen.</li><li><b>Anwesenheit prüfen:</b> Fehlende Personen antippen (durchgestrichen). ♀/♂ kontrollieren.</li><li><b>Einstellen:</b> Anzahl Doppel- und Einzelcourts, Rundenlänge (Standard ${DEF.roundMin} min), Gesamtdauer (Standard ${DEF.total} min) und Puffer (Standard ${DEF.buffer} min).</li><li><b>Turnier starten:</b> «Turnier starten» tippen, Runde 1 wird ausgelost.</li><li><b>Resultate eintragen:</b> Pro Court die Games beider Seiten eingeben, dann «Runde abschliessen».</li></ol>`],
+  ["liste","Spielerliste einfügen",`<p>Eine Person pro Zeile, Format «Nachname Vorname». Leerzeilen, Nummerierungen («1.», «2)») und Aufzählungszeichen werden entfernt, ebenso überflüssige Leerzeichen sowie Tabs, Kommas und Semikolons am Zeilenende (z. B. aus Excel).</p><p>Geschlecht ist optional: «Beispiel Anna; w», «Muster Max m» oder «Probe Lena ♀». Erlaubt sind m, w, f, ♀, ♂. Ohne Angabe steht «?».</p><p>Doppelte Namen werden erkannt und übersprungen (auch bei vertauschter Reihenfolge). «Bestehende Liste ersetzen» ersetzt alles, «Zur Liste hinzufügen» ergänzt nur neue Namen.</p>`],
+  ["anwesend","Anwesenheit und Geschlecht",`<p>Tippe auf einen Namen, um die Person als abwesend zu markieren (durchgestrichen). Abwesende werden nicht ausgelost. Nochmal tippen macht es rückgängig.</p><p>Der Knopf ♀/♂/? neben dem Namen wechselt das Geschlecht. Ohne Geschlecht ist für diese Person keine Mixed-Auslosung möglich. Mit ✕ löschst du eine Person aus der Liste, unten kannst du Namen ergänzen.</p>`],
+  ["boxen","Courts, Spielerzahl und Rundenzahl",`<p>Auf einem Doppelcourt spielen 4 Personen, auf einem Einzelcourt 2. Pro Runde spielen also 4 × Doppelcourts + 2 × Einzelcourts Personen. Es braucht mindestens so viele Anwesende (sonst ist der Start gesperrt; die App bietet an, die Courtzahl zu reduzieren). Ohne Einzel einfach 0 Einzelcourts einstellen. Wer übrig bleibt, bekommt eine Wildcard.</p><p>Rundenzahl = (Gesamtdauer − Puffer) ÷ Rundenlänge, abgerundet. Aktuell: (${c.total} − ${c.buffer}) ÷ ${c.roundMin} = <b>${c.rounds} Runden</b>.</p><p><b>Beispiel:</b> ${esc(T.beispiel(ex))}</p>`],
+  ["modus","Turniermodus",`<p>${esc(T.idee())}</p><p>${esc(T.einteilung(c))}</p><p>${esc(T.teams())}</p>`],
+  ["einzel","Einzelcourts",`<p>${esc(T.einzel(c))}</p><p>Beides zusammen geht nicht immer perfekt auf: Wären die nächsten an der Reihe sehr unterschiedlich stark, zieht die App jemanden mit passender Stärke vor und gleicht es in den folgenden Runden wieder aus. In der Rangliste zeigt die Spalte «E», wie viele Einzel jede Person gespielt hat.</p>`],
+  ["wildcard","Wildcards",`<p>${esc(T.wildcard(c))}</p><p>Wildcards werden zufällig verteilt. Es trifft immer zuerst die Personen mit den wenigsten bisherigen Wildcards, so bleibt es fair.</p>`],
+  ["punkte","Punkte und Rangliste",`<p>${esc(T.resultat())}</p><p>${esc(T.wertung())}</p><p>Jede Person erhält die Games ihres Teams. Die Rangliste sortiert nach 1. Punkte, 2. Game-Differenz, 3. gewonnene Games.</p>`],
+  ["resultate","Resultate eintragen und nachträglich ändern",`<p>Trage pro Court die Games beider Seiten ein (kein Gleichstand möglich, es gibt immer eine Siegerseite). Erst wenn alle Courts ausgefüllt sind, lässt sich die nächste Runde auslosen.</p><p>Abgeschlossene Runden: unter «Verlauf &amp; Resultate korrigieren» lassen sich Resultate nachträglich ändern. Die Rangliste aktualisiert sich sofort. Schon ausgloste Runden bleiben dabei unverändert.</p>`],
+  ["timer","Rundentimer",`<p>Der Timer startet mit der Rundenlänge (aktuell ${S.roundMin} min). «Start» und «Pause» steuern ihn, «Zurück» setzt ihn auf den Anfang. Bei einer neuen Runde wird er automatisch zurückgesetzt. Die letzte Minute wird rot.</p>`],
+  ["reset","Neu auslosen und Turnier zurücksetzen",`<p><b>Neu auslosen</b> gibt es nur, solange in der aktuellen Runde noch kein Resultat eingetragen ist. Es mischt die aktuelle Runde neu (Wildcards, Courts, Teams).</p><p><b>Ganzes Turnier zurücksetzen</b> (zwei Tipps zur Bestätigung) löscht alle Runden, Resultate und Wildcards und setzt den Timer zurück. Die Spielerliste, Anwesenheit und Einstellungen bleiben erhalten.</p>`],
+  ["wechsel","Spieler während des Turniers ändern",`<p>Unter der Rangliste gibt es «Spieler anpassen». Mit «Aus Turnier nehmen» (zweimal tippen) scheidet jemand aus. Die Punkte bleiben in der Rangliste, die Person wird aber nicht mehr eingeteilt. Neue oder bisher abwesende Personen kannst du hinzufügen, sie starten mit 0 Punkten und stehen in der Rangliste unten. Wildcards und Einzel bekommen sie nur reihum, ohne etwas nachholen zu müssen.</p><p>Die Änderung gilt ab der nächsten Auslosung. Hat die aktuelle Runde noch kein Resultat, wird sie sofort neu ausgelost. Es müssen mindestens 4 Personen im Turnier bleiben. Passt die Spielerzahl nicht mehr zur gewählten Courtzahl, werden die Courts automatisch reduziert, zuerst die Einzelcourts (und wieder erhöht, wenn genug Personen da sind).</p>`],
+  ["speicher","Speicherung",`<p>Der Stand wird immer im Browser dieses Geräts gespeichert. Ohne Server beginnt man auf einem anderen Gerät oder Browser neu, und wenn der Browserspeicher gelöscht wird, sind die Daten weg.</p>`],
+  ["sync","Mehrere Geräte (Server)",`<p>Wird die App über den Server geöffnet (<b>node server.js</b>, Adresse im WLAN z. B. http://192.168.x.x:8081), erscheint die Karte «Mehrere Geräte». Mit «Neuen Code erzeugen» wird das Turnier auf dem Server abgelegt. Auf einem zweiten Gerät denselben Code unter «Verbinden» eingeben, dann gilt dort derselbe Stand. Änderungen erscheinen nach ein paar Sekunden.</p><p>Beim Verbinden mit einem bestehenden Code wird der Stand vom Server geladen und ersetzt den lokalen. Wer zuerst speichert, gewinnt: bei gleichzeitigem Ändern wird die spätere Änderung durch den Stand des anderen Geräts ersetzt. Der Code ist die einzige Zugangssperre, gib ihn nur den Beteiligten. Ist der Server nicht erreichbar, läuft die App lokal weiter.</p>`]
+  ];
+}
+function openHelp(ctx,trigger){
+  const ov=document.getElementById("helpov");
+  lastFocus=trigger||document.activeElement;
+  document.getElementById("helpbody").innerHTML=helpSections().map(([id,t,b])=>`<details data-h="${id}" ${id===ctx?"open":""}><summary>${t}</summary><div>${b}</div></details>`).join("");
+  document.getElementById("helpfoot").innerHTML=foot();
+  ov.hidden=false;document.body.classList.add("lock");
+  document.getElementById("helppanel").scrollTop=0;
+  document.getElementById("helpx").focus();
+}
+function closeHelp(){
+  const ov=document.getElementById("helpov");if(ov.hidden)return;
+  ov.hidden=true;document.body.classList.remove("lock");
+  if(lastFocus&&document.contains(lastFocus)&&typeof lastFocus.focus==="function")lastFocus.focus();
+  else{const b=document.querySelector('[data-a="help"]');if(b)b.focus()}
+}
+const helpCtx=()=>!S.started?"liste":S.finished?"punkte":"resultate";
+
+/* ===== Sync mit Server (optional, nur wenn die Seite über http(s) von server.js geladen wurde) ===== */
+const SYNCKEY="padel-arbon-sync-code";
+const canSync=()=>/^https?:$/.test(location.protocol)&&!/\.github\.io$/.test(location.hostname);  // GitHub Pages: kein server.js
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const sync={code:canSync()?lsGet(SYNCKEY):"",rev:0,pending:false,busy:false,st:"",t:null};
+function setSt(s){sync.st=s;const e=document.getElementById("syncst");if(e)e.textContent=s}
+const stTxt=()=>sync.st||"…";
+function syncPush(){if(!sync.code)return;sync.pending=true;clearTimeout(sync.t);sync.t=setTimeout(doPush,400)}
+async function doPush(){
+  if(!sync.code)return;if(sync.busy){sync.t=setTimeout(doPush,400);return}
+  sync.busy=true;
+  try{
+    const r=await fetch("/api/t/"+sync.code,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({rev:sync.rev,state:S})});
+    if(r.status===409){adopt(await r.json());setSt("⚠ Änderung eines anderen Geräts übernommen")}
+    else if(r.ok){sync.rev=(await r.json()).rev;sync.pending=false;setSt("✓ synchronisiert")}
+    else setSt("⚠ Server-Fehler")
+  }catch(e){setSt("⚠ Server nicht erreichbar – lokal gespeichert")}
+  sync.busy=false;
+}
+function adopt(j){
+  const mo=S.modeOpen;S=Object.assign(fresh(),j.state);S.modeOpen=mo;sync.rev=j.rev;sync.pending=false;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.id!=="synccode")return;
+  render();
+}
+async function poll(){
+  if(!sync.code||sync.busy||sync.pending)return;
+  try{
+    const r=await fetch("/api/t/"+sync.code);
+    if(r.status===404){setSt("⚠ Code beim Server unbekannt");return}
+    const j=await r.json();
+    if(j.rev>sync.rev){const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select"))return;adopt(j);setSt("✓ aktualisiert")}else setSt("✓ synchronisiert");
+  }catch(e){setSt("⚠ Server nicht erreichbar – lokal gespeichert")}
+}
+async function connect(code,create){
+  code=String(code||"").trim().toUpperCase();
+  if(!/^[A-Z0-9]{4,32}$/.test(code)){setSt("Code: 4–32 Buchstaben/Ziffern");return false}
+  try{
+    const r=await fetch("/api/t/"+code);
+    sync.code=code;lsSet(SYNCKEY,code);
+    if(r.status===404){sync.rev=0;await doPush()}
+    else if(create){setSt("⚠ Code existiert schon");sync.code="";lsSet(SYNCKEY,"");return false}
+    else{adopt(await r.json());setSt("✓ Stand vom Server geladen")}
+    return true;
+  }catch(e){sync.code="";lsSet(SYNCKEY,"");setSt("⚠ Server nicht erreichbar");return false}
+}
+function newCode(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
+function syncCard(){
+  if(!canSync())return"";
+  return sync.code
+    ?`<div class="card"><h2>Mehrere Geräte</h2><div class="row"><span>Turnier-Code: <b style="font-size:20px;letter-spacing:2px;color:var(--accent-primary)">${esc(sync.code)}</b></span><button type="button" data-a="disconnect">Trennen</button></div><div class="hint" id="syncst" aria-live="polite">${esc(stTxt())}</div></div>`
+    :`<div class="card"><h2>Mehrere Geräte</h2><p class="sub" style="margin-bottom:8px">Gleicher Turnier-Code auf mehreren Geräten = gleicher Stand.</p><div class="row"><input type="text" id="synccode" placeholder="Turnier-Code" maxlength="32" autocapitalize="characters" aria-label="Turnier-Code" style="width:160px;text-transform:uppercase"><button type="button" data-a="connect">Verbinden</button><button type="button" data-a="newcode">Neuen Code erzeugen</button></div><div class="hint" id="syncst" aria-live="polite">${esc(sync.st)}</div></div>`;
+}
+setInterval(poll,3000);
+
+/* ===== Ereignisse ===== */
+document.addEventListener("click",e=>{
+  if(e.target.id==="helpov"){closeHelp();return}
+  const t=e.target.closest("[data-a]");if(!t||t.matches("input,textarea,select"))return;
+  const a=t.dataset.a,id=+t.dataset.id;
+  if(a==="connect"||a==="newcode"){
+    const code=a==="newcode"?newCode():document.getElementById("synccode").value;
+    connect(code,a==="newcode").then(ok=>{if(ok)render();else{const e=document.getElementById("syncst");if(e)e.textContent=sync.st}});return}
+  if(a==="disconnect"){sync.code="";sync.rev=0;sync.st="";lsSet(SYNCKEY,"");render();return}
+  if(a==="out"){
+    if(confirmOut!==id){confirmOut=id;adjMsg="";render();setTimeout(()=>{if(confirmOut===id){confirmOut=null;if(S.started)render()}},4000);return}
+    confirmOut=null;const r=leaveTournament(id);
+    adjMsg=r.ok?`<div class="info ok">${esc(nm(id))} ist ausgeschieden${r.redrawn?"; Runde neu ausgelost":", gilt ab der nächsten Runde"}.</div>`:`<div class="info w">${r.msg}</div>`;
+    save();render();return}
+  if(a==="back"||a==="join"||a==="joinnew"){
+    let pid=id;
+    if(a==="joinnew"){
+      const v=document.getElementById("jname").value.replace(/\s+/g," ").trim();if(!v)return;
+      if(S.players.some(p=>dupKey(p.name)===dupKey(v))){adjMsg=`<div class="info w">«${esc(v)}» steht schon in der Spielerliste. Bitte unter «Hinzufügen» auswählen.</div>`;render();return}
+      pid=S.nextId++;S.players.push({id:pid,name:v,absent:false,g:document.getElementById("jg").value});
+    }
+    const r=joinTournament(pid);
+    adjMsg=r.ok?`<div class="info ok">${esc(nm(pid))} spielt mit${r.redrawn?"; Runde neu ausgelost":" ab der nächsten Runde (startet mit den bisherigen Punkten bzw. 0)"}.</div>`:`<div class="info w">${r.msg}</div>`;
+    save();render();return}
+  if(a==="help"){openHelp(helpCtx(),t);return}
+  if(a==="helpclose"){closeHelp();return}
+  if(a==="del"){e.stopPropagation();S.players=S.players.filter(p=>p.id!==id)}
+  else if(a==="gender"){e.stopPropagation();const p=S.players.find(p=>p.id===id);p.g=p.g==="f"?"m":p.g==="m"?"":"f"}
+  else if(a==="toggle"){const p=S.players.find(p=>p.id===id);p.absent=!p.absent}
+  else if(a==="add"){const v=document.getElementById("newp").value.replace(/\s+/g," ").trim();if(!v)return;
+    if(S.players.some(p=>dupKey(p.name)===dupKey(v))){pmsg=`<div class="info w">«${esc(v)}» steht schon in der Liste.</div>`}
+    else S.players.push({id:S.nextId++,name:v,absent:false,g:document.getElementById("newg").value})}
+  else if(a==="parse"){
+    draft=document.getElementById("draft").value;
+    const r=parseList(draft,pmode==="add"?S.players.map(p=>p.name):[]);
+    if(!r.players.length){pmsg=`<div class="info w">${r.dups.length?`Nur Duplikate gefunden (${r.dups.length}), nichts übernommen.`:"Keine Namen erkannt. Bitte eine Person pro Zeile einfügen."}</div>`;render();return}
+    if(pmode==="replace"){S.players=[]}
+    r.players.forEach(p=>S.players.push({id:S.nextId++,name:p.name,absent:false,g:p.g}));
+    const noG=r.players.filter(p=>!p.g).length;
+    pmsg=`<div class="info ok"><b>${r.players.length} Name${r.players.length===1?"":"n"} übernommen</b>${pmode==="replace"?" (Liste ersetzt)":" (zur Liste hinzugefügt)"}.${r.dups.length?` ${r.dups.length} Duplikat${r.dups.length===1?"":"e"} übersprungen: ${r.dups.map(esc).join(", ")}.`:""}${noG?` ${noG} ohne Geschlecht (?).`:""}</div>`;
+    draft="";
+  }
+  else if(a==="reduce"){const f=fitCourts(S.players.filter(p=>!p.absent).length,S.boxes,S.singles);S.boxes=Math.max(1,f.nb);S.singles=f.ns}
+  else if(a==="showmode"){showMode=!showMode}
+  else if(a==="start"){
+    const c=cfgNow();if(c.n<needed(S.boxes,S.singles))return;
+    S.nb=S.boxes;S.ns=S.singles;S.roster=S.players.filter(p=>!p.absent).map(p=>p.id);S.out=[];S.base={};S.baseS={};S.rounds=[];S.finished=false;S.started=true;showMode=false;
+    S.rounds.push(drawRound([]));timerReset();
+  }
+  else if(a==="next"){
+    const cur=S.rounds[S.rounds.length-1];if(!roundComplete(cur))return;cur.done=true;
+    if(S.rounds.length>=totalRounds())S.finished=true;else{S.rounds.push(drawRound(S.rounds));timerReset()}
+  }
+  else if(a==="redraw"){const prev=S.rounds.slice(0,-1);S.rounds[S.rounds.length-1]=drawRound(prev);}
+  else if(a==="ttoggle"){timerToggle();return}
+  else if(a==="treset"){timerReset();return}
+  else if(a==="reset"){
+    if(!confirmReset){confirmReset=true;render();setTimeout(()=>{if(confirmReset){confirmReset=false;if(S.started)render()}},4000);return}
+    confirmReset=false;S.started=false;S.finished=false;S.rounds=[];S.roster=[];S.out=[];S.base={};S.baseS={};timerReset();
+  }
+  save();render();
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="draft"){draft=t.value;return}
+  if(t.dataset.s&&t.dataset.s!=="pmode"){
+    const lim=LIM[t.dataset.s],v=Math.floor(+t.value);
+    if(t.value!==""&&v>=lim[0]&&v<=lim[1]){S[t.dataset.s]=v;if(t.dataset.s==="roundMin"&&!tRun)tRem=null;save();updateLive()}
+    return;
+  }
+  if(t.dataset.a!=="score")return;
+  const ri=t.dataset.r!==undefined?+t.dataset.r:S.rounds.length-1;
+  const cur=S.rounds[ri];
+  const v=t.value===""?null:Math.max(0,Math.min(99,Math.floor(+t.value)));
+  const bx=cur.boxes[+t.dataset.b],ti=+t.dataset.t,other=bx.score[1-ti];
+  const tie=v!==null&&other!==null&&v===other;
+  bx.score[ti]=tie?null:v;           // Gleichstand wird nicht gespeichert
+  t.classList.toggle("bad",tie);t.setAttribute("aria-invalid",tie?"true":"false");
+  const tz=document.getElementById("tie");if(tz){const bad=document.querySelector("input.bad");tz.innerHTML=bad?'<div class="info w">Unentschieden ist im Padel nicht möglich. Bitte ein Resultat mit Sieger eingeben (eine Seite braucht mehr Games).</div>':tieHtml()}
+  save();
+  if(t.dataset.r!==undefined){const a=document.getElementById("standtbl"),p=document.getElementById("podium");if(a)a.innerHTML=table();if(p)p.innerHTML=podium();return}
+  const f=document.getElementById("fin");if(f)f.disabled=!roundComplete(cur);
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.s==="pmode"){pmode=t.value;return}
+  if(t.dataset.s){
+    const lim=LIM[t.dataset.s];
+    let v=Math.floor(+t.value);if(!(v>=lim[0]))v=lim[0];if(v>lim[1])v=lim[1];
+    S[t.dataset.s]=v;if(t.dataset.s==="roundMin"&&!tRun)tRem=null;save();render();
+  }
+});
+document.addEventListener("toggle",e=>{if(e.target.id==="modedet"){S.modeOpen=e.target.open;save()}},true);
+document.addEventListener("keydown",e=>{
+  const ov=document.getElementById("helpov");
+  if(!ov.hidden){
+    if(e.key==="Escape"){e.preventDefault();closeHelp();return}
+    if(e.key==="Tab"){
+      const f=[...document.getElementById("helppanel").querySelectorAll("button,a[href],summary,input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(x=>!x.disabled&&x.offsetParent!==null);
+      if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(!document.getElementById("helppanel").contains(document.activeElement)){e.preventDefault();a.focus()}
+      else if(e.shiftKey&&(document.activeElement===a||document.activeElement.id==="helppanel")){e.preventDefault();z.focus()}
+      else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+    }
+    return;
+  }
+  if(e.key==="Enter"&&e.target.id==="newp"){document.querySelector('[data-a="add"]').click()}
+});
+render();
+</script>
+</body>
+</html>

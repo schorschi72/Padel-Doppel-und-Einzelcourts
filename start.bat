@@ -1,0 +1,13 @@
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js ist nicht installiert. Bitte von https://nodejs.org installieren.
+  pause
+  exit /b 1
+)
+echo Starte Padel Doppel- und Einzelcourts ... (Fenster offen lassen, mit Strg+C beenden)
+start "" http://localhost:8081
+node server.js
+pause
